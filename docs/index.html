@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superliga 2026 — O‘zbekiston Futbol Turnir Jadvali, To‘purarlar va Jonli Hisoblar</title>
+  <meta
+    name="description"
+    content="O‘zbekiston Superliga (16 klub), Pro Liga, O‘zbekiston Kubogi va xalqaro jonli futbol hisoblari — real vaqtda turnir jadvali, to‘purarlar va jonli API markazi."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e5a3e'/%3E%3Cpath d='M8 9.5h16v3H11.5v3h10v3h-10V23H8V9.5z' fill='%23ffffff'/%3E%3Ccircle cx='22.5' cy='21' r='2.5' fill='%23F5C400'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="masthead" role="banner">
+    <div class="container masthead-inner">
+      <a href="#top" class="brand" id="brand-home" aria-label="Superliga bosh sahifa">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="currentColor" />
+          <path d="M8 9.5h16v3H11.5v3h10v3h-10V23H8V9.5z" fill="#ffffff" />
+          <circle cx="22.5" cy="21" r="2.5" fill="#F5C400" />
+        </svg>
+        <div class="brand-copy">
+          <span class="brand-name">SUPERLIGA</span>
+          <span class="brand-sub">O‘zbekiston PFL · 2026</span>
+        </div>
+      </a>
+
+      <nav class="comp-nav" id="competition-tabs" aria-label="Turnirlar"></nav>
+
+      <div class="masthead-actions">
+        <div class="api-status" id="api-status" title="Jonli tizim holati">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Jonli · 3 o‘yin</span>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle"
+          aria-label="Mavzuni almashtirish"
+          title="Kunduzgi / Tungi rejim"
+        >
+          <span id="theme-toggle-label">Tungi</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container page-main">
+    <div id="error-banner" class="error-banner is-hidden" role="alert">
+      <span id="error-banner-text"></span>
+      <button type="button" class="mini-btn" id="error-retry-btn">Yopish</button>
+    </div>
+
+    <section class="match-strip-section" aria-label="Kun o‘yinlari">
+      <div class="section-bar">
+        <span class="section-kicker" id="strip-kicker">TUR O‘YINLARI</span>
+        <span class="section-meta" id="strip-meta">Yuklanmoqda…</span>
+      </div>
+      <div class="match-strip" id="featured-matches"></div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="standings-panel surface-card" aria-labelledby="standings-heading">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h1 id="standings-heading" class="page-heading">Superliga</h1>
+            <p class="panel-subtitle" id="standings-subtitle">
+              2026-yilgi mavsum · 16 klub · Rasmiy yakunlangan o‘yinlar
+            </p>
+          </div>
+
+          <div class="panel-controls">
+            <div class="view-switch" role="tablist" aria-label="Jadval ko‘rinishi">
+              <button
+                type="button"
+                role="tab"
+                id="view-table-btn"
+                class="view-switch-btn is-active"
+                aria-selected="true"
+              >
+                Jadval
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="view-scorers-btn"
+                class="view-switch-btn"
+                aria-selected="false"
+              >
+                To‘purarlar
+              </button>
+            </div>
+
+            <label class="search-field" for="club-search">
+              <span class="sr-only">Klub qidirish</span>
+              <input
+                type="search"
+                id="club-search"
+                placeholder="Klub yoki futbolchi…"
+                autocomplete="off"
+              />
+            </label>
+
+            <label class="toggle-control" for="include-live-toggle">
+              <input type="checkbox" id="include-live-toggle" />
+              <span class="toggle-track" aria-hidden="true"></span>
+              <span class="toggle-label">Jonli jadval</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="table-view">
+          <div class="table-wrap" role="region" aria-label="Turnir jadvali" tabindex="0">
+            <table class="standings-table" id="standings-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-pos is-sortable" data-sort="position" title="O‘rin bo‘yicha saralash">#</th>
+                  <th scope="col" class="col-club is-sortable" data-sort="team" title="Nom bo‘yicha saralash">Klub</th>
+                  <th scope="col" class="col-num is-sortable" data-sort="played" title="O‘ynagan o‘yinlar">O‘</th>
+                  <th scope="col" class="col-num is-sortable" data-sort="won" title="G‘alaba">G‘</th>
+                  <th scope="col" class="col-num" title="Durang">D</th>
+                  <th scope="col" class="col-num" title="Mag‘lubiyat">M</th>
+                  <th scope="col" class="col-num hide-sm" title="Urilgan va o‘tkazilgan gollar">T-N</th>
+                  <th scope="col" class="col-num is-sortable" data-sort="goalDifference" title="To‘plar farqi">+/-</th>
+                  <th scope="col" class="col-pts is-sortable" data-sort="points" title="Ochkolar">O</th>
+                  <th scope="col" class="col-form hide-md">Oxirgi 5</th>
+                </tr>
+              </thead>
+              <tbody id="standings-body"></tbody>
+            </table>
+          </div>
+          <footer class="table-legend" id="zone-legend" aria-label="Jadval zonalari"></footer>
+        </div>
+
+        <div id="scorers-view" class="is-hidden">
+          <div class="table-wrap" role="region" aria-label="To‘purarlar jadvali" tabindex="0">
+            <table class="standings-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-pos">#</th>
+                  <th scope="col" class="col-club">Futbolchi</th>
+                  <th scope="col" class="col-club">Klub</th>
+                  <th scope="col" class="col-num">O‘yin</th>
+                  <th scope="col" class="col-num">Pen</th>
+                  <th scope="col" class="col-pts">Gol</th>
+                </tr>
+              </thead>
+              <tbody id="scorers-body"></tbody>
+            </table>
+          </div>
+          <footer class="table-legend">
+            <span>Avtogollar (<code>OWN_GOAL</code>) rasmiy qoidaga ko‘ra to‘purarlar ro‘yxatiga kiritilmaydi.</span>
+          </footer>
+        </div>
+      </section>
+
+      <aside class="side-panel surface-card" aria-label="O‘yinlar va jonli API boshqaruvi">
+        <div class="side-tabs side-tabs-3" role="tablist">
+          <button type="button" role="tab" id="tab-matches" class="side-tab is-active" aria-selected="true" aria-controls="panel-matches">O‘yinlar</button>
+          <button type="button" role="tab" id="tab-live-api" class="side-tab" aria-selected="false" aria-controls="panel-live-api">Jonli API</button>
+          <button type="button" role="tab" id="tab-ingest" class="side-tab" aria-selected="false" aria-controls="panel-ingest">Voqea</button>
+        </div>
+
+        <div id="panel-matches" class="side-tabpanel" role="tabpanel" aria-labelledby="tab-matches">
+          <div class="match-toolbar">
+            <div class="filter-bar" id="status-filters" role="group" aria-label="Holat bo‘yicha filtrlash">
+              <button type="button" class="filter-chip is-active" data-status="">Barchasi</button>
+              <button type="button" class="filter-chip" data-status="LIVE">Jonli</button>
+              <button type="button" class="filter-chip" data-status="FINISHED">Yakun</button>
+              <button type="button" class="filter-chip" data-status="SCHEDULED">Reja</button>
+            </div>
+            <label class="sr-only" for="round-filter">Tur bo‘yicha filtrlash</label>
+            <select id="round-filter" class="round-select">
+              <option value="">Barcha turlar</option>
+            </select>
+          </div>
+          <div class="match-list" id="match-list"></div>
+        </div>
+
+        <div id="panel-live-api" class="side-tabpanel is-hidden" role="tabpanel" aria-labelledby="tab-live-api">
+          <div class="live-api-stack">
+            <p class="form-intro">
+              Real futbol API’laridan (<code>ESPN Public Soccer API</code> va <code>TheSportsDB #4794</code>) jonli hisob va jadvallarni to‘g‘ridan-to‘g‘ri yuklang.
+            </p>
+            <div class="provider-list" id="provider-list"></div>
+            <form id="live-sync-form" class="ingest-form">
+              <div class="form-grid-2">
+                <div class="form-row">
+                  <label for="sync-provider">API provayder</label>
+                  <select id="sync-provider">
+                    <option value="espn">ESPN Public Soccer (Jonli)</option>
+                    <option value="thesportsdb">TheSportsDB (Superliga #4794)</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="sync-league">Liga</label>
+                  <select id="sync-league">
+                    <option value="eng.1">Premier League (eng.1)</option>
+                    <option value="esp.1">La Liga (esp.1)</option>
+                    <option value="uefa.champions">UEFA Champions League</option>
+                    <option value="ita.1">Serie A (ita.1)</option>
+                    <option value="ger.1">Bundesliga (ger.1)</option>
+                    <option value="afc.champions">OFK Chempionlar Ligasi</option>
+                  </select>
+                </div>
+              </div>
+              <div id="sync-feedback" class="form-feedback is-hidden" role="status" aria-live="polite"></div>
+              <button type="submit" class="primary-btn" id="sync-submit-btn">Hozir jonli yuklash</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="panel-ingest" class="side-tabpanel is-hidden" role="tabpanel" aria-labelledby="tab-ingest">
+          <form id="ingest-form" class="ingest-form" novalidate>
+            <p class="form-intro">
+              Jonli gol yoki <code>FULLTIME</code> voqeasini kiriting — jadval, to‘purarlar va idempotency himoyasi real vaqtda ishlaydi.
+            </p>
+            <div class="form-row">
+              <label for="ingest-match">O‘yin</label>
+              <select id="ingest-match" required></select>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="ingest-kind">Voqea turi</label>
+                <select id="ingest-kind" required>
+                  <option value="GOAL">GOAL (Gol)</option>
+                  <option value="PENALTY_GOAL">PENALTY_GOAL (Penalti)</option>
+                  <option value="OWN_GOAL">OWN_GOAL (Avtogol)</option>
+                  <option value="KICKOFF">KICKOFF (Boshlanish)</option>
+                  <option value="HALFTIME">HALFTIME (Tanaffus)</option>
+                  <option value="FULLTIME">FULLTIME (Yakunlanish)</option>
+                </select>
+              </div>
+              <div class="form-row" id="ingest-team-row">
+                <label for="ingest-team">Jamoa</label>
+                <select id="ingest-team">
+                  <option value="home">Mezbon</option>
+                  <option value="away">Mehmon</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="ingest-minute">Daqiqa</label>
+                <input type="number" id="ingest-minute" min="0" max="130" value="75" required />
+              </div>
+              <div class="form-row">
+                <label for="ingest-extra">Qo‘shimcha (+)</label>
+                <input type="number" id="ingest-extra" min="0" max="30" value="0" required />
+              </div>
+            </div>
+            <div class="form-row" id="ingest-player-row">
+              <label for="ingest-player">Futbolchi (ixtiyoriy)</label>
+              <input type="text" id="ingest-player" maxlength="80" placeholder="Masalan: D. Cheran" />
+            </div>
+            <div class="form-row">
+              <label for="ingest-event-id">Event ID (Idempotency)</label>
+              <div class="inline-input-group">
+                <input type="text" id="ingest-event-id" maxlength="80" required />
+                <button type="button" class="mini-btn" id="regen-event-id">Yangi</button>
+              </div>
+            </div>
+            <div id="ingest-feedback" class="form-feedback is-hidden" role="status" aria-live="polite"></div>
+            <div class="form-actions">
+              <button type="submit" class="primary-btn" id="ingest-submit">Voqea yuborish</button>
+              <button type="button" class="secondary-btn" id="reset-seed-btn">Tiklash</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="drawer-backdrop is-hidden" id="club-drawer-backdrop" aria-hidden="true">
+    <div class="club-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-club-name">
+      <div class="drawer-header">
+        <div class="drawer-club-id">
+          <div id="drawer-club-crest"></div>
+          <div>
+            <h2 id="drawer-club-name">Klub</h2>
+            <p id="drawer-club-meta" class="drawer-meta"></p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="close-drawer-btn" aria-label="Yopish">Yopish</button>
+      </div>
+      <div class="drawer-stats" id="drawer-club-stats"></div>
+      <div class="drawer-section">
+        <h3 class="drawer-section-title">Mavsum o‘yinlari</h3>
+        <div id="drawer-club-matches" class="drawer-match-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
